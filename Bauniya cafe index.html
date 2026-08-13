@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant QR V1</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f5f5;
+    color: #222;
+}
+
+header {
+    background: #111;
+    color: white;
+    padding: 18px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 25px;
+}
+
+header p {
+    margin-top: 5px;
+    color: #ccc;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+.food {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid #ddd;
+    padding: 15px 0;
+}
+
+.food:last-child {
+    border-bottom: none;
+}
+
+.food-info h3 {
+    margin-bottom: 5px;
+}
+
+.price {
+    font-weight: bold;
+}
+
+button {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary {
+    background: #111;
+    color: white;
+}
+
+.green {
+    background: #159447;
+    color: white;
+}
+
+.red {
+    background: #d62828;
+    color: white;
+}
+
+.orange {
+    background: #f77f00;
+    color: white;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.hidden {
+    display: none;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.available {
+    background: #d9f7df;
+    color: #08752c;
+}
+
+.unavailable {
+    background: #ffdede;
+    color: #a00000;
+}
+
+.order {
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.order-item {
+    padding: 4px 0;
+}
+
+.nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.nav button {
+    flex: 1;
+    min-width: 120px;
+}
+
+.total {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.small {
+    font-size: 13px;
+    color: #777;
+}
+
+.login-box {
+    max-width: 400px;
+    margin: 40px auto;
+}
+
+.badge {
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #eee;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1 id="restaurantName">Bauniya Cafe & Restaurant</h1>
+    <p>Digital Menu • QR Ordering</p>
+</header>
+
+<div class="container">
+
+<!-- CUSTOMER MENU -->
+
+<section id="customerPage">
+
+    <div class="card">
+        <h2>🍽️ Today's Menu</h2>
+        <div id="menu"></div>
+    </div>
+
+    <div class="card">
+        <h2>🛒 Your Order</h2>
+
+        <div id="cart"></div>
+
+        <div class="total">
+            Total: Rs. <span id="cartTotal">0</span>
+        </div>
+
+        <input id="customerName" placeholder="Your name">
+
+        <input id="tableNumber" placeholder="Table number (optional)">
+
+        <input id="customerLocation"
+               placeholder="Delivery location (optional)">
+
+        <button class="primary" onclick="placeOrder()">
+            🔔 Place Order
+        </button>
+    </div>
+
+</section>
+
+
+<!-- LOGIN -->
+
+<section id="loginPage" class="hidden">
+
+    <div class="card login-box">
+
+        <h2>🔐 Staff Login</h2>
+
+        <input id="loginUsername"
+               placeholder="Username">
+
+        <input id="loginPassword"
+               type="password"
+               placeholder="Password">
+
+        <select id="loginRole">
+            <option value="owner">Owner</option>
+            <option value="kitchen">Kitchen</option>
+        </select>
+
+        <button class="primary" onclick="login()">
+            Login
+        </button>
+
+        <p class="small">
+            Demo Owner: owner / 1234
+            <br>
+            Demo Kitchen: kitchen / 1234
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- OWNER DASHBOARD -->
+
+<section id="ownerPage" class="hidden">
+
+    <div class="nav">
+        <button class="primary" onclick="showOwnerMenu()">
+            🍽️ Menu
+        </button>
+
+        <button class="orange" onclick="showOwnerOrders()">
+            📦 Orders
+        </button>
+
+        <button class="red" onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+    <div id="ownerContent"></div>
+
+</section>
+
+
+<!-- KITCHEN -->
+
+<section id="kitchenPage" class="hidden">
+
+    <div class="nav">
+
+        <button class="primary"
+                onclick="loadKitchen()">
+            🔄 Refresh
+        </button>
+
+        <button class="red"
+                onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <h2>👨‍🍳 Kitchen Orders</h2>
+
+        <div id="kitchenOrders"></div>
+
+    </div>
+
+</section>
+
+
+</div>
+
+
+<script>
+
+/* =========================
+   RESTAURANT DATA
+========================= */
+
+let restaurant = {
+    name: "Bauniya Cafe & Restaurant"
+};
+
+
+/* =========================
+   MENU
+========================= */
+
+let menuItems = JSON.parse(
+    localStorage.getItem("menuItems")
+) || [
+
+    {
+        id: 1,
+        name: "Chicken Momo",
+        price: 180,
+        available: true
+    },
+
+    {
+        id: 2,
+        name: "Veg Momo",
+        price: 140,
+        available: true
+    },
+
+    {
+        id: 3,
+        name: "Chicken Chowmein",
+        price: 200,
+        available: true
+    },
+
+    {
+        id: 4,
+        name: "Fried Rice",
+        price: 170,
+        available: true
+    },
+
+    {
+        id: 5,
+        name: "Coke",
+        price: 80,
+        available: true
+    }
+
+];
+
+
+let cartItems = [];
+
+let orders =
+JSON.parse(localStorage.getItem("orders")) || [];
+
+
+/* =========================
+   SAVE
+========================= */
+
+function saveData() {
+
+    localStorage.setItem(
+        "menuItems",
+        JSON.stringify(menuItems)
+    );
+
+    localStorage.setItem(
+        "orders",
+        JSON.stringify(orders)
+    );
+
+}
+
+
+/* =========================
+   CUSTOMER MENU
+========================= */
+
+function loadMenu() {
+
+    const menu =
+    document.getElementById("menu");
+
+    menu.innerHTML = "";
+
+    menuItems.forEach(item => {
+
+        const div =
+        document.createElement("div");
+
+        div.className = "food";
+
+        div.innerHTML = `
+
+            <div class="food-info">
+
+                <h3>${item.name}</h3>
+
+                <div class="price">
+                    Rs. ${item.price}
+                </div>
+
+                ${
+                    item.available
+
+                    ? `<span class="status available">
+                        Available
+                       </span>`
+
+                    : `<span class="status unavailable">
+                        Not Available
+                       </span>`
+                }
+
+            </div>
+
+            <button
+                class="${
+                    item.available
+                    ? "green"
+                    : "red"
+                }"
+
+                ${
+                    item.available
+                    ? ""
+                    : "disabled"
+                }
+
+                onclick="addToCart(${item.id})">
+
+                ${
+                    item.available
+                    ? "Add"
+                    : "Unavailable"
+                }
+
+            </button>
+
+        `;
+
+        menu.appendChild(div);
+
+    });
+
+}
+
+
+/* =========================
+   CART
+========================= */
+
+function addToCart(id) {
+
+    const item =
+    menuItems.find(x => x.id === id);
+
+    if (!item || !item.available) return;
+
+    cartItems.push(item);
+
+    loadCart();
+
+}
+
+
+function loadCart() {
+
+    const cart =
+    document.getElementById("cart");
+
+    cart.innerHTML = "";
+
+    let total = 0;
+
+    cartItems.forEach((item, index) => {
+
+        total += item.price;
+
+        const div =
+        document.createElement("div");
+
+        div.className = "order-item";
+
+        div.innerHTML = `
+
+            ${item.name}
+            — Rs. ${item.price}
+
+            <button
+                class="red"
+                onclick="removeCart(${index})">
+
+                X
+
+            </button>
+
+        `;
+
+        cart.appendChild(div);
+
+    });
+
+    document.getElementById(
+        "cartTotal"
+    ).innerText = total;
+
+}
+
+
+function removeCart(index) {
+
+    cartItems.splice(index, 1);
+
+    loadCart();
+
+}
+
+
+/* =========================
+   PLACE ORDER
+========================= */
+
+function placeOrder() {
+
+    if (cartItems.length === 0) {
+
+        alert("Please add food first.");
+
+        return;
+
+    }
+
+    const name =
+    document.getElementById(
+        "customerName"
+    ).value || "Guest";
+
+    const table =
+    document.getElementById(
+        "tableNumber"
+    ).value || "Delivery";
+
+    const location =
+    document.getElementById(
+        "customerLocation"
+    ).value || "Not provided";
+
+
+    let total = 0;
+
+    cartItems.forEach(item => {
+
+        total += item.price;
+
+    });
+
+
+    const order = {
+
+        id: Date.now(),
+
+        customer: name,
+
+        table: table,
+
+        location: location,
+
+        items: cartItems.map(item => ({
+
+            name: item.name,
+
+            price: item.price
+
+        })),
+
+        total: total,
+
+        status: "New",
+
+        time: new Date().toLocaleTimeString()
+
+    };
+
+
+    orders.push(order);
+
+    saveData();
+
+
+    cartItems = [];
+
+    loadCart();
+
+
+    document.getElementById(
+        "customerName"
+    ).value = "";
+
+    document.getElementById(
+        "tableNumber"
+    ).value = "";
+
+    document.getElementById(
+        "customerLocation"
+    ).value = "";
+
+
+    alert(
+        "✅ Order sent to restaurant!"
+    );
+
+}
+
+
+/* =========================
+   LOGIN
+========================= */
+
+function login() {
+
+    const username =
+    document.getElementById(
+        "loginUsername"
+    ).value;
+
+    const password =
+    document.getElementById(
+        "loginPassword"
+    ).value;
+
+    const role =
+    document.getElementById(
+        "loginRole"
+    ).value;
+
+
+    if (
+        role === "owner" &&
+        username === "owner" &&
+        password === "1234"
+    ) {
+
+        localStorage.setItem(
+            "loggedRole",
+            "owner"
+        );
+
+        showPage("owner");
+
+        showOwnerMenu();
+
+        return;
+
+    }
+
+
+    if (
+        role === "kitchen" &&
+        username === "kitchen" &&
+        password === "1234"
+    ) {
+
+        localStorage.setItem(
+            "loggedRole",
+            "kitchen"
+        );
+
+        showPage("kitchen");
+
+        loadKitchen();
+
+        return;
+
+    }
+
+
+    alert("❌ Wrong username or password.");
+
+}
+
+
+/* =========================
+   PAGE CONTROL
+========================= */
+
+function showPage(page) {
+
+    document.getElementById(
+        "customerPage"
+    ).classList.add("hidden");
+
+    document.getElementById(
+        "loginPage"
+    ).classList.add("hidden");
+
+    document.getElementById(
+        "ownerPage"
+    ).classList.add("hidden");
+
+    document.getElementById(
+        "kitchenPage"
+    ).classList.add("hidden");
+
+
+    if (page === "customer")
+
+        document.getElementById(
+            "customerPage"
+        ).classList.remove("hidden");
+
+
+    if (page === "login")
+
+        document.getElementById(
+            "loginPage"
+        ).classList.remove("hidden");
+
+
+    if (page === "owner")
+
+        document.getElementById(
+            "ownerPage"
+        ).classList.remove("hidden");
+
+
+    if (page === "kitchen")
+
+        document.getElementById(
+            "kitchenPage"
+        ).classList.remove("hidden");
+
+}
+
+
+/* =========================
+   OWNER MENU
+========================= */
+
+function showOwnerMenu() {
+
+    const box =
+    document.getElementById(
+        "ownerContent"
+    );
+
+    box.innerHTML = `
+
+        <div class="card">
+
+            <h2>🍽️ Manage Menu</h2>
+
+            <div id="ownerMenu"></div>
+
+        </div>
+
+    `;
+
+
+    const menu =
+    document.getElementById(
+        "ownerMenu"
+    );
+
+    menuItems.forEach(item => {
+
+        const div =
+        document.createElement("div");
+
+        div.className = "food";
+
+        div.innerHTML = `
+
+            <div>
+
+                <strong>${item.name}</strong>
+
+                <br>
+
+                Rs. ${item.price}
+
+                <br>
+
+                <span class="badge">
+
+                    ${
+                        item.available
+                        ? "🟢 Available"
+                        : "🔴 Unavailable"
+                    }
+
+                </span>
+
+            </div>
+
+            <div>
+
+                <button
+                    class="orange"
+                    onclick="toggleFood(${item.id})">
+
+                    ${
+                        item.available
+                        ? "Mark Unavailable"
+                        : "Mark Available"
+                    }
+
+                </button>
+
+            </div>
+
+        `;
+
+        menu.appendChild(div);
+
+    });
+
+
+    box.innerHTML += `
+
+        <div class="card">
+
+            <h2>➕ Add Food</h2>
+
+            <input
+                id="newFood"
+                placeholder="Food name">
+
+            <input
+                id="newPrice"
+                type="number"
+                placeholder="Price">
+
+            <button
+                class="green"
+                onclick="addFood()">
+
+                Add Food
+
+            </button>
+
+        </div>
+
+    `;
+
+}
+
+
+function toggleFood(id) {
+
+    const item =
+    menuItems.find(x => x.id === id);
+
+    item.available =
+    !item.available;
+
+    saveData();
+
+    showOwnerMenu();
+
+    loadMenu();
+
+}
+
+
+function addFood() {
+
+    const name =
+    document.getElementById(
+        "newFood"
+    ).value;
+
+    const price =
+    Number(
+        document.getElementById(
+            "newPrice"
+        ).value
+    );
+
+
+    if (!name || !price) {
+
+        alert("Enter food name and price.");
+
+        return;
+
+    }
+
+
+    menuItems.push({
+
+        id: Date.now(),
+
+        name: name,
+
+        price: price,
+
+        available: true
+
+    });
+
+
+    saveData();
+
+    showOwnerMenu();
+
+    loadMenu();
+
+}
+
+
+/* =========================
+   OWNER ORDERS
+========================= */
+
+function showOwnerOrders() {
+
+    const box =
+    document.getElementById(
+        "ownerContent"
+    );
+
+    box.innerHTML = `
+
+        <div class="card">
+
+            <h2>📦 All Orders</h2>
+
+            <div id="ownerOrders"></div>
+
+        </div>
+
+    `;
+
+
+    renderOrders(
+        document.getElementById(
+            "ownerOrders"
+        ),
+        true
+    );
+
+}
+
+
+function renderOrders(container, owner) {
+
+    container.innerHTML = "";
+
+
+    if (orders.length === 0) {
+
+        container.innerHTML =
+        "<p>No orders yet.</p>";
+
+        return;
+
+    }
+
+
+    orders.slice()
+    .reverse()
+    .forEach(order => {
+
+        const div =
+        document.createElement("div");
+
+        div.className = "order";
+
+        div.innerHTML = `
+
+            <strong>
+                Order #${order.id}
+            </strong>
+
+            <br>
+
+            👤 ${order.customer}
+
+            <br>
+
+            🪑 ${order.table}
+
+            <br>
+
+            📍 ${order.location}
+
+            <hr><br>
+
+            ${order.items.map(item =>
+
+                `<div>
+                    ${item.name}
+                    — Rs. ${item.price}
+                </div>`
+
+            ).join("")}
+
+            <br>
+
+            <strong>
+                Total: Rs. ${order.total}
+            </strong>
+
+            <br><br>
+
+            Status:
+            <strong>${order.status}</strong>
+
+            ${
+                owner
+                ? `
+
+                <br><br>
+
+                <select
+                    onchange="
+                    changeOrderStatus(
+                        ${order.id},
+                        this.value
+                    )">
+
+                    <option
+                    ${order.status === "New"
+                    ? "selected" : ""}>
+                    New
+                    </option>
+
+                    <option
+                    ${order.status === "Accepted"
+                    ? "selected" : ""}>
+                    Accepted
+                    </option>
+
+                    <option
+                    ${order.status === "Preparing"
+                    ? "selected" : ""}>
+                    Preparing
+                    </option>
+
+                    <option
+                    ${order.status === "Ready"
+                    ? "selected" : ""}>
+                    Ready
+                    </option>
+
+                    <option
+                    ${order.status === "Completed"
+                    ? "selected" : ""}>
+                    Completed
+                    </option>
+
+                </select>
+
+                `
+                : ""
+
+            }
+
+        `;
+
+        container.appendChild(div);
+
+    });
+
+}
+
+
+function changeOrderStatus(id, status) {
+
+    const order =
+    orders.find(x => x.id === id);
+
+    if (!order) return;
+
+    order.status = status;
+
+    saveData();
+
+    showOwnerOrders();
+
+}
+
+
+/* =========================
+   KITCHEN
+========================= */
+
+function loadKitchen() {
+
+    const container =
+    document.getElementById(
+        "kitchenOrders"
+    );
+
+    container.innerHTML = "";
+
+
+    const activeOrders =
+    orders.filter(order =>
+        order.status !== "Completed"
+    );
+
+
+    if (activeOrders.length === 0) {
+
+        container.innerHTML =
+        "<p>🍽️ No active orders.</p>";
+
+        return;
+
+    }
+
+
+    activeOrders
+    .slice()
+    .reverse()
+    .forEach(order => {
+
+        const div =
+        document.createElement("div");
+
+        div.className = "order";
+
+
+        div.innerHTML = `
+
+            <h3>
+                🔔 Order #${order.id}
+            </h3>
+
+            <p>
+                👤 ${order.customer}
+            </p>
+
+            <hr><br>
+
+            ${order.items.map(item =>
+
+                `<div class="order-item">
+                    🍴 ${item.name}
+                </div>`
+
+            ).join("")}
+
+            <br>
+
+            <strong>
+                Status:
+                ${order.status}
+            </strong>
+
+            <br><br>
+
+            ${
+                order.status === "New"
+
+                ? `
+                <button
+                    class="green"
+                    onclick="
+                    kitchenStatus(
+                        ${order.id},
+                        'Accepted'
+                    )">
+
+                    Accept
+
+                </button>
+                `
+
+                : ""
+
+            }
+
+
+            ${
+                order.status === "Accepted"
+
+                ? `
+                <button
+                    class="orange"
+                    onclick="
+                    kitchenStatus(
+                        ${order.id},
+                        'Preparing'
+                    )">
+
+                    Start Preparing
+
+                </button>
+                `
+
+                : ""
+
+            }
+
+
+            ${
+                order.status === "Preparing"
+
+                ? `
+                <button
+                    class="green"
+                    onclick="
+                    kitchenStatus(
+                        ${order.id},
+                        'Ready'
+                    )">
+
+                    Mark Ready
+
+                </button>
+                `
+
+                : ""
+
+            }
+
+
+            ${
+                order.status === "Ready"
+
+                ? `
+                <button
+                    class="primary"
+                    onclick="
+                    kitchenStatus(
+                        ${order.id},
+                        'Completed'
+                    )">
+
+                    Completed
+
+                </button>
+                `
+
+                : ""
+
+            }
+
+        `;
+
+
+        container.appendChild(div);
+
+    });
+
+}
+
+
+function kitchenStatus(id, status) {
+
+    const order =
+    orders.find(x => x.id === id);
+
+    if (!order) return;
+
+    order.status = status;
+
+    saveData();
+
+    loadKitchen();
+
